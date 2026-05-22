@@ -1,0 +1,144 @@
+﻿@model Marketplace.Models.Product
+
+@{
+    ViewData["Title"] = "Редактировать объявление";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    .form-title { font-size: 24px; font-weight: 600; margin-bottom: 30px; text-align: center; }
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
+    .form-input, .form-select, .form-textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        font-size: 16px;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #000; }
+    .form-textarea { resize: vertical; min-height: 100px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .current-image {
+        margin-bottom: 15px;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 12px;
+        text-align: center;
+    }
+    .current-image img {
+        max-width: 200px;
+        border-radius: 12px;
+    }
+    .btn-submit {
+        width: 100%;
+        background: #000;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .btn-submit:hover { background: #333; }
+    .btn-cancel {
+        width: 100%;
+        background: #f5f5f5;
+        color: #333;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 12px;
+        text-align: center;
+        display: block;
+        text-decoration: none;
+    }
+    .btn-cancel:hover { background: #e5e5e5; }
+</style>
+
+<div class="form-container">
+    <h1 class="form-title">✏️ Редактировать объявление</h1>
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="Id" value="@Model.Id">
+
+        <div class="form-group">
+            <label class="form-label">Название товара *</label>
+            <input type="text" name="Name" class="form-input" value="@Model.Name" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Цена *</label>
+                <input type="number" name="Price" class="form-input" value="@Model.Price" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Количество *</label>
+                <input type="number" name="Quantity" class="form-input" value="@(Model.Quantity > 0 ? Model.Quantity : 1)" min="1" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Эмодзи/иконка</label>
+                <input type="text" name="Image" class="form-input" value="@Model.Image" placeholder="👕">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">🖼️ Текущая фотография</label>
+            <div class="current-image">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" />
+                }
+                else
+                {
+                    <span>Фото не загружено</span>
+                }
+            </div>
+            <label class="form-label">🖼️ Загрузить новое фото</label>
+            <input type="file" name="productImage" class="form-input" accept="image/*" />
+            <small style="color: #666;">Загрузите новое фото, чтобы заменить текущее</small>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Категория</label>
+               <select name="Category" class="form-select">
+    <option value="Одежда" selected="@(Model.Category == "Одежда")">Одежда</option>
+    <option value="Электроника" selected="@(Model.Category == "Электроника")">Электроника</option>
+    <option value="Дом и сад" selected="@(Model.Category == "Дом и сад")">Дом и сад</option>
+    <option value="Спорт" selected="@(Model.Category == "Спорт")">Спорт</option>
+    <option value="Другое" selected="@(Model.Category == "Другое")">Другое</option>
+</select>
+
+<select name="Condition" class="form-select">
+    <option value="Новое" selected="@(Model.Condition == "Новое")">Новое</option>
+    <option value="Как новое" selected="@(Model.Condition == "Как новое")">Как новое</option>
+    <option value="Хорошее" selected="@(Model.Condition == "Хорошее")">Хорошее</option>
+    <option value="Удовлетворительное" selected="@(Model.Condition == "Удовлетворительное")">Удовлетворительное</option>
+</select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Описание *</label>
+            <textarea name="Description" class="form-textarea" required>@Model.Description</textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">Сохранить изменения</button>
+        <a href="/MyProducts" class="btn-cancel">Отмена</a>
+    </form>
+</div>

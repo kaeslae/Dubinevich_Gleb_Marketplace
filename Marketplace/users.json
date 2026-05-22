@@ -1,0 +1,64 @@
+[
+  {
+    "Id": 1,
+    "FullName": "\u0422\u0435\u0441\u0442\u043E\u0432\u044B\u0439 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C",
+    "Email": "test@test.com",
+    "PasswordHash": "jZae727K08KaOmKSgOaGzww/XVqGr/PKEgIMkjrcbJI=",
+    "City": "\u041C\u043E\u0441\u043A\u0432\u0430",
+    "Avatar": "\uD83D\uDC64",
+    "Phone": null,
+    "RegisteredAt": "2026-04-15T19:05:19.987558+03:00",
+    "Addresses": [],
+    "FavoriteProductIds": []
+  },
+  {
+    "Id": 2,
+    "FullName": "\u0414\u0443\u0431\u0438\u043D\u0435\u0432\u0438\u0447 \u0413\u043B\u0435\u0431",
+    "Email": "test1@mail.ru",
+    "PasswordHash": "lsrjXOipsCRBeL8o5JZsLOG4OFcjqWprg4hYzdbKCh4=",
+    "City": "\u0412\u043B\u0430\u0434\u0438\u043C\u0438\u0440",
+    "Avatar": "\uD83D\uDC64",
+    "Phone": "\u002B79190147695",
+    "RegisteredAt": "2026-04-15T19:05:40.1894363+03:00",
+    "Addresses": [
+      {
+        "Id": 1,
+        "Title": "1",
+        "FullAddress": "1",
+        "Entrance": "1",
+        "Floor": "2",
+        "Apartment": "1",
+        "Comment": "\u0430\u043A\u043A\u0443\u0440\u0430\u0442\u043D\u043E",
+        "IsDefault": true
+      }
+    ],
+    "FavoriteProductIds": [
+      0,
+      2
+    ]
+  },
+  {
+    "Id": 3,
+    "FullName": "\u0411\u0443\u0433\u0440\u043E\u0432 \u0418\u0432\u0430\u043D",
+    "Email": "bugor@mail.ru",
+    "PasswordHash": "lsrjXOipsCRBeL8o5JZsLOG4OFcjqWprg4hYzdbKCh4=",
+    "City": "\u0411\u0443\u0433\u0440\u043E\u0432\u0441\u043A",
+    "Avatar": "\uD83D\uDC64",
+    "Phone": "\u002B79190147695",
+    "RegisteredAt": "2026-04-15T20:09:33.3719876+03:00",
+    "Addresses": [],
+    "FavoriteProductIds": []
+  },
+  {
+    "Id": 4,
+    "FullName": "\u0442\u0435\u0441\u0442 \u0442\u0435\u0441\u0442",
+    "Email": "test23@mail.ru",
+    "PasswordHash": "lsrjXOipsCRBeL8o5JZsLOG4OFcjqWprg4hYzdbKCh4=",
+    "City": "daeds",
+    "Avatar": "\uD83D\uDC64",
+    "Phone": "\u002B79190147695",
+    "RegisteredAt": "2026-04-29T23:05:18.0592125+03:00",
+    "Addresses": [],
+    "FavoriteProductIds": []
+  }
+]

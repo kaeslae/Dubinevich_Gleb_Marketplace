@@ -1,0 +1,148 @@
+﻿@model Marketplace.Models.SimpleRegisterModel
+
+@{
+    ViewData["Title"] = "Регистрация";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 60px auto;
+        padding: 40px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .auth-title {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #000;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background: #000;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+        background: #333;
+    }
+
+    .auth-link {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+    }
+
+    .auth-link a {
+        color: #000;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .auth-link a:hover {
+        text-decoration: underline;
+    }
+
+    .error-message {
+        color: #dc3545;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .validation-summary {
+        background: #ffebee;
+        color: #c62828;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="auth-container">
+    <h1 class="auth-title">📝 Регистрация</h1>
+
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+    {
+            <div class="validation-summary">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                        <div>⚠️ @error.ErrorMessage</div>
+            }
+            </div>
+    }
+
+    <form method="post">
+        <div class="form-group">
+            <label class="form-label">👤 Имя и фамилия</label>
+            <input type="text" class="form-input" name="FullName" value="@Model?.FullName" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">📧 Email</label>
+            <input type="email" class="form-input" name="Email" value="@Model?.Email" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">📱 Телефон</label>
+            <input type="tel" class="form-input" name="Phone" value="@Model?.Phone" placeholder="+7 (999) 123-45-67">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">📍 Город</label>
+            <input type="text" class="form-input" name="City" value="@Model?.City" placeholder="Например: Москва">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">🔒 Пароль</label>
+            <input type="password" class="form-input" name="Password" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">🔒 Подтверждение пароля</label>
+            <input type="password" class="form-input" name="ConfirmPassword" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Зарегистрироваться</button>
+    </form>
+
+    <div class="auth-link">
+        Уже есть аккаунт? <a href="/Account/Login">Войти</a>
+    </div>
+</div>

@@ -1,0 +1,477 @@
+﻿@using Marketplace.Models
+@model SimpleUser
+
+@{
+    ViewData["Title"] = "Мой профиль";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .profile-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #000000, #333333);
+        border-radius: 24px;
+        padding: 40px;
+        margin-bottom: 30px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    /* Исправление белого прямоугольника */
+    .profile-header * {
+        background: transparent !important;
+    }
+
+    .profile-info h1,
+    .profile-info p {
+        color: white !important;
+    }
+
+    .profile-avatar {
+        background: rgba(255,255,255,0.15) !important;
+        font-size: 80px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .profile-info h1 {
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .profile-info p {
+        opacity: 0.8;
+        margin-bottom: 5px;
+    }
+
+    .profile-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 30px;
+        border-bottom: 1px solid #e5e5e5;
+        padding-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .tab-btn {
+        padding: 10px 24px;
+        background: none;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+        background: #000;
+        color: white;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid #e5e5e5;
+        margin-bottom: 24px;
+    }
+
+    .info-card h3 {
+        font-size: 18px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #000;
+    }
+
+    .info-row {
+        display: flex;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-label {
+        width: 120px;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .info-value {
+        flex: 1;
+        color: #333;
+    }
+
+    .edit-form {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    .edit-form input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    .address-card {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .address-default {
+        background: #000;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        margin-left: 8px;
+    }
+
+    .favorite-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .favorite-image {
+        width: 60px;
+        height: 60px;
+        background: #f5f5f5;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: #000;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #333;
+    }
+
+    .btn-outline {
+        background: white;
+        border: 1px solid #e5e5e5;
+    }
+
+    .btn-outline:hover {
+        border-color: #000;
+    }
+
+    .btn-danger {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .btn-danger:hover {
+        background: #ffcdd2;
+    }
+
+    .add-address-form {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .add-address-form input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    @@media (max-width: 768px) {
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="profile-container">
+    <!-- Шапка профиля -->
+    <div class="profile-header">
+        <div class="profile-avatar">@Model.Avatar</div>
+        <div class="profile-info">
+            <h1>@Model.FullName</h1>
+            <p><i class="fas fa-envelope"></i> @Model.Email</p>
+            <p><i class="fas fa-phone"></i> @(string.IsNullOrEmpty(Model.Phone) ? "Не указан" : Model.Phone)</p>
+            <p><i class="fas fa-map-marker-alt"></i> @(string.IsNullOrEmpty(Model.City) ? "Город не указан" : Model.City)</p>
+            <p><i class="fas fa-calendar"></i> На сайте с @Model.RegisteredAt.ToString("dd.MM.yyyy")</p>
+        </div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="profile-tabs">
+        <button class="tab-btn active" data-tab="personal">Личные данные</button>
+        <button class="tab-btn" data-tab="addresses">Адреса доставки</button>
+        <button class="tab-btn" data-tab="favorites">Избранное</button>
+    </div>
+
+    <!-- Вкладка: Личные данные -->
+    <div class="tab-content active" id="personal">
+        <div class="info-card">
+            <h3><i class="fas fa-user"></i> Основная информация</h3>
+            <div class="info-row">
+                <div class="info-label">Имя:</div>
+                <div class="info-value" id="displayName">@Model.FullName</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Телефон:</div>
+                <div class="info-value" id="displayPhone">@(string.IsNullOrEmpty(Model.Phone) ? "Не указан" : Model.Phone)</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Город:</div>
+                <div class="info-value" id="displayCity">@(string.IsNullOrEmpty(Model.City) ? "Не указан" : Model.City)</div>
+            </div>
+
+            <button class="btn btn-outline" id="editProfileBtn">✏️ Редактировать</button>
+
+            <div class="edit-form" id="editForm" style="display: none;">
+                <form method="post" asp-action="UpdateProfile">
+                    <input type="text" name="fullName" value="@Model.FullName" placeholder="Имя и фамилия">
+                    <input type="text" name="phone" value="@Model.Phone" placeholder="Телефон">
+                    <input type="text" name="city" value="@Model.City" placeholder="Город">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-outline" id="cancelEditBtn">Отмена</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладка: Адреса доставки -->
+    <div class="tab-content" id="addresses">
+        @if (Model.Addresses != null && Model.Addresses.Any())
+        {
+            @foreach (var address in Model.Addresses)
+            {
+                        <div class="address-card">
+                            <div>
+                                <strong>@address.Title</strong>
+                        @if (address.IsDefault)
+                        {
+                                        <span class="address-default">По умолчанию</span>
+                        }
+                                <div style="margin-top: 8px; color: #666;">@address.FullAddress</div>
+                        @if (!string.IsNullOrEmpty(address.Entrance) || !string.IsNullOrEmpty(address.Floor) || !string.IsNullOrEmpty(address.Apartment))
+                        {
+                                        <div style="font-size: 12px; color: #999; margin-top: 5px;">
+                                @if (!string.IsNullOrEmpty(address.Entrance))
+                                {
+                                    <span>Подъезд: @address.Entrance</span>
+                                }
+                                @if (!string.IsNullOrEmpty(address.Floor))
+                                {
+                                    <span> • Этаж: @address.Floor</span>
+                                }
+                                @if (!string.IsNullOrEmpty(address.Apartment))
+                                {
+                                    <span> • Кв: @address.Apartment</span>
+                                }
+                                        </div>
+                        }
+                        @if (!string.IsNullOrEmpty(address.Comment))
+                        {
+                                        <div style="font-size: 12px; color: #999;">Комментарий: @address.Comment</div>
+                        }
+                            </div>
+                            <div>
+                        @if (!address.IsDefault)
+                        {
+                                        <form method="post" asp-action="SetDefaultAddress" style="display: inline;">
+                                            <input type="hidden" name="addressId" value="@address.Id">
+                                            <button type="submit" class="btn btn-outline" style="margin-right: 8px;">Сделать основным</button>
+                                        </form>
+                        }
+                                <form method="post" asp-action="RemoveAddress" style="display: inline;">
+                                    <input type="hidden" name="addressId" value="@address.Id">
+                                    <button type="submit" class="btn btn-danger">Удалить</button>
+                                </form>
+                            </div>
+                        </div>
+            }
+        }
+        else
+        {
+                <div style="text-align: center; padding: 40px; color: #999;">
+                    <i class="fas fa-map-marker-alt" style="font-size: 48px; margin-bottom: 16px;"></i>
+                    <p>У вас пока нет сохранённых адресов</p>
+                </div>
+        }
+
+        <div class="add-address-form">
+            <h4><i class="fas fa-plus-circle"></i> Добавить новый адрес</h4>
+            <form method="post" asp-action="AddAddress">
+                <input type="text" name="title" placeholder="Название (например: Дом, Работа)" required>
+                <input type="text" name="fullAddress" placeholder="Улица, дом" required>
+                <div class="form-row">
+                    <input type="text" name="entrance" placeholder="Подъезд">
+                    <input type="text" name="floor" placeholder="Этаж">
+                    <input type="text" name="apartment" placeholder="Квартира">
+                </div>
+                <input type="text" name="comment" placeholder="Комментарий для курьера">
+                <button type="submit" class="btn btn-primary">Добавить адрес</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Вкладка: Избранное -->
+    <div class="tab-content" id="favorites">
+        <div id="favoritesList">
+            <div style="text-align: center; padding: 40px; color: #999;">
+                <i class="fas fa-heart" style="font-size: 48px; margin-bottom: 16px;"></i>
+                <p>Загрузка избранных товаров...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Переключение вкладок
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById(this.getAttribute('data-tab')).classList.add('active');
+        });
+    });
+
+    // Редактирование профиля
+    const editBtn = document.getElementById('editProfileBtn');
+    const editForm = document.getElementById('editForm');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+
+    if (editBtn) {
+        editBtn.addEventListener('click', () => {
+            editForm.style.display = 'block';
+            editBtn.style.display = 'none';
+        });
+    }
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+            editForm.style.display = 'none';
+            editBtn.style.display = 'inline-block';
+        });
+    }
+
+    // Загрузка избранных товаров
+    function loadFavorites() {
+        fetch('/Products/GetFavorites')
+            .then(response => response.json())
+            .then(products => {
+                const container = document.getElementById('favoritesList');
+                if (!products || products.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #999;">
+                            <i class="fas fa-heart" style="font-size: 48px; margin-bottom: 16px;"></i>
+                            <p>У вас пока нет избранных товаров</p>
+                            <a href="/Products" class="btn btn-primary" style="display: inline-block; text-decoration: none;">Перейти в каталог</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = products.map(product => `
+                    <div class="favorite-item" data-product-id="${product.id}">
+                        <div class="favorite-image">${product.image}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">${product.name}</div>
+                            <div style="color: #000; font-weight: 700; margin-top: 5px;">${product.price} ₽</div>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="addToCartAndRedirect(${product.id}, '${product.name}', ${product.price})">В корзину</button>
+                            <button class="btn btn-outline" onclick="removeFromFavorites(${product.id})">🗑 Удалить</button>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(error => {
+                console.error('Ошибка загрузки избранного:', error);
+                document.getElementById('favoritesList').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-heart" style="font-size: 48px; margin-bottom: 16px;"></i>
+                        <p>Ошибка загрузки избранных товаров</p>
+                    </div>
+                `;
+            });
+    }
+
+    function addToCartAndRedirect(id, name, price) {
+        if (window.addToCart) {
+            window.addToCart(id, name, price);
+        }
+        window.location.href = '/Products';
+    }
+
+    function removeFromFavorites(productId) {
+        fetch('/Profile/ToggleFavorite', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ productId: productId })
+        })
+        .then(response => response.json())
+        .then(() => {
+            loadFavorites();
+        })
+        .catch(error => console.error('Ошибка:', error));
+    }
+
+    loadFavorites();
+</script>

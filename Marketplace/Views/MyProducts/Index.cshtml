@@ -1,0 +1,128 @@
+﻿@model List<Marketplace.Models.Product>
+
+@{
+    ViewData["Title"] = "Мои объявления";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .products-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .header-section h1 {
+        font-size: 28px;
+        font-weight: 600;
+    }
+    .btn-create {
+        background: #000;
+        color: white;
+        padding: 10px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+    }
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+    }
+    .product-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #e5e5e5;
+        transition: all 0.3s;
+    }
+    .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+    .product-image {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        text-align: center;
+        padding: 40px 20px;
+        font-size: 80px;
+    }
+    .product-body {
+        padding: 16px;
+    }
+    .product-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .product-price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+        margin: 10px 0;
+    }
+    .product-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .btn-view, .btn-edit, .btn-delete {
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        border: none;
+        text-align: center;
+        flex: 1;
+    }
+    .btn-view { background: #000; color: white; }
+    .btn-edit { background: #f0f0f0; color: #333; }
+    .btn-delete { background: #ffebee; color: #c62828; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #999; }
+    .empty-state i { font-size: 64px; margin-bottom: 20px; }
+</style>
+
+<div class="products-container">
+    <div class="header-section">
+        <h1><i class="fas fa-store"></i> Мои объявления</h1>
+        <a href="/MyProducts/Create" class="btn-create">➕ Создать объявление</a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+            <div class="products-grid">
+            @foreach (var product in Model)
+            {
+                        <div class="product-card">
+                            <div class="product-image">@product.Image</div>
+                            <div class="product-body">
+                                <h3 class="product-title">@product.Name</h3>
+                                <div class="product-price">@product.Price ₽</div>
+                                <div class="product-actions">
+                                    <a href="/Product/Details/@product.Id" class="btn-view">Просмотр</a>
+                                    <a href="/MyProducts/Edit/@product.Id" class="btn-edit">Изменить</a>
+                                    <form method="post" asp-action="Delete" style="display: inline; flex:1;">
+                                        <input type="hidden" name="id" value="@product.Id">
+                                        <button type="submit" class="btn-delete" onclick="return confirm('Удалить объявление?')">Удалить</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+            }
+            </div>
+    }
+    else
+    {
+            <div class="empty-state">
+                <i class="fas fa-store"></i>
+                <p>У вас пока нет объявлений</p>
+                <a href="/MyProducts/Create" class="btn-create" style="display: inline-block; margin-top: 20px;">Создать первое объявление</a>
+            </div>
+    }
+</div>

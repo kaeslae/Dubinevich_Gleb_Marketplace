@@ -1,0 +1,471 @@
+﻿@model List<Marketplace.Models.Product>
+
+@{
+    ViewData["Title"] = "Каталог товаров";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* ========== ОБЩИЕ СТИЛИ ========== */
+    .catalog-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* ========== ХЛЕБНЫЕ КРОШКИ ========== */
+    .breadcrumbs {
+        padding: 20px 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .breadcrumbs a {
+        color: #666;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .breadcrumbs a:hover {
+        color: #000;
+    }
+
+    .breadcrumbs span {
+        margin: 0 8px;
+    }
+
+    /* ========== ШАПКА КАТАЛОГА ========== */
+    .catalog-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .catalog-header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: #000;
+    }
+
+    .results-count {
+        color: #666;
+        font-size: 14px;
+    }
+
+    /* ========== СОРТИРОВКА ========== */
+    .sort-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        gap: 15px;
+    }
+
+    .sort-select {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sort-select label {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .sort-select select {
+        padding: 8px 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        background: white;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .sort-select select:hover {
+        border-color: #000;
+    }
+
+    /* ========== СЕТКА ТОВАРОВ ========== */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+        margin-bottom: 50px;
+    }
+
+    /* Карточка товара */
+    .product-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        border: 1px solid #e5e5e5;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+
+    /* Бейджи */
+    .product-badges {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 2;
+        display: flex;
+        gap: 8px;
+    }
+
+    .badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .badge-sale {
+        background: #ff4757;
+        color: white;
+    }
+
+    .badge-new {
+        background: #28a745;
+        color: white;
+    }
+
+    .badge-hit {
+        background: #ffd966;
+        color: #000;
+    }
+
+    /* Избранное */
+    .wishlist-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        z-index: 2;
+        font-size: 18px;
+    }
+
+    .wishlist-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .wishlist-btn.active {
+        color: #ff4757;
+    }
+
+    /* Изображение товара */
+    .product-image {
+        position: relative;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        text-align: center;
+        padding: 40px 20px;
+        font-size: 80px;
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.02);
+    }
+
+    /* Информация о товаре */
+    .product-body {
+        padding: 16px;
+    }
+
+    .product-brand {
+        font-size: 12px;
+        color: #999;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .product-title {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #000;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .stars {
+        color: #ffc107;
+        font-size: 12px;
+    }
+
+    .reviews-count {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .product-price {
+        margin: 12px 0;
+    }
+
+    .current-price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .old-price {
+        font-size: 14px;
+        color: #999;
+        text-decoration: line-through;
+        margin-left: 8px;
+    }
+
+    .product-quantity {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    /* Кнопка в корзину */
+    .add-to-cart-btn {
+        width: 100%;
+        background: #000;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .add-to-cart-btn:hover {
+        background: #333;
+        transform: translateY(-1px);
+    }
+
+    /* ========== АДАПТИВНОСТЬ ========== */
+    @@media (max-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .product-image {
+            font-size: 50px;
+            padding: 30px 15px;
+        }
+
+        .product-title {
+            font-size: 14px;
+        }
+
+        .current-price {
+            font-size: 16px;
+        }
+
+        .catalog-header h1 {
+            font-size: 22px;
+        }
+
+        .sort-section {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+</style>
+
+<div class="catalog-container">
+    <!-- Хлебные крошки -->
+    <div class="breadcrumbs">
+        <a href="/">Главная</a>
+        <span>›</span>
+        <span>Каталог</span>
+    </div>
+
+    <!-- Шапка каталога -->
+    <div class="catalog-header">
+        <h1>Каталог товаров</h1>
+        <div class="results-count">Найдено @Model.Count товаров</div>
+    </div>
+
+    <!-- Сортировка -->
+    <div class="sort-section">
+        <div class="sort-select">
+            <label>Сортировать:</label>
+            <select id="sortSelect">
+                <option value="popular">По популярности</option>
+                <option value="price-asc">Сначала дешевле</option>
+                <option value="price-desc">Сначала дороже</option>
+                <option value="new">Сначала новинки</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Сетка товаров -->
+    <div class="products-grid" id="productsGrid">
+        @foreach (var product in Model)
+        {
+                <div class="product-card" data-price="@product.Price" onclick="location.href='/Product/Details/@product.Id'">
+                    <!-- Бейджи -->
+                    <div class="product-badges">
+                    @if (product.Id == 1 || product.Id == 2)
+                    {
+                                <span class="badge badge-hit">🔥 Хит</span>
+                    }
+                    @if (product.Price > 4000)
+                    {
+                                <span class="badge badge-sale">-15%</span>
+                    }
+                    </div>
+
+                    <!-- Кнопка избранного -->
+                    <div class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(this)">
+                        ♡
+                    </div>
+
+                    <!-- Изображение -->
+                        <div class="product-image">
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                <img src="@product.ImageUrl" style="width: 100%; height: auto; border-radius: 12px;" />
+                    }
+                    else
+                    {
+                <span style="font-size: 80px;">@product.Image</span>
+                    }
+                    </div>
+
+                    <!-- Информация -->
+                    <div class="product-body">
+                        <div class="product-brand">FitFind</div>
+                        <h3 class="product-title">@product.Name</h3>
+                        <div class="product-rating">
+                            <div class="stars">★★★★☆</div>
+                            <span class="reviews-count">(24 отзыва)</span>
+                        </div>
+                        <div class="product-price">
+                            <span class="current-price">@product.Price ₽</span>
+                        @if (product.Price > 4000)
+                        {
+                                    <span class="old-price">@(Math.Round(product.Price * 1.15m, 0).ToString("N0")) ₽</span>
+                        }
+                        </div>
+                        <div class="product-quantity">
+                            📦 В наличии: @product.Quantity шт.
+                        </div>
+                            <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(@product.Id, '@product.Name', @product.Price)">
+        <i class="fas fa-shopping-cart"></i> В корзину
+                    </button>
+                    </div>
+                </div>
+        }
+    </div>
+</div>
+
+<script>
+    // ========== СОРТИРОВКА ==========
+    document.getElementById('sortSelect').addEventListener('change', function() {
+        const value = this.value;
+        const grid = document.getElementById('productsGrid');
+        const cards = Array.from(grid.children);
+
+        cards.sort((a, b) => {
+            const priceA = parseInt(a.getAttribute('data-price'));
+            const priceB = parseInt(b.getAttribute('data-price'));
+
+            if (value === 'price-asc') return priceA - priceB;
+            if (value === 'price-desc') return priceB - priceA;
+            return 0;
+        });
+
+        cards.forEach(card => grid.appendChild(card));
+    });
+
+    // ========== ИЗБРАННОЕ ==========
+    function toggleWishlist(btn) {
+        btn.classList.toggle('active');
+        if (btn.classList.contains('active')) {
+            btn.innerHTML = '❤️';
+            showNotification('Добавлено в избранное!', 'success');
+        } else {
+            btn.innerHTML = '♡';
+            showNotification('Удалено из избранного', 'info');
+        }
+    }
+
+    // ========== КОРЗИНА ==========
+    function addToCart(id, name, price) {
+        if (typeof window.addToCart === 'function') {
+            window.addToCart(id, name, price);
+        } else {
+            showNotification(`${name} добавлен в корзину!`, 'success');
+        }
+    }
+
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.innerHTML = message;
+        notification.style.cssText = `
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: ${type === 'success' ? '#28a745' : '#17a2b8'};
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            z-index: 1002;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        `;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 2000);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `
+        @@keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>

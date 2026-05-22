@@ -1,0 +1,518 @@
+﻿@model List<Marketplace.Models.ChatConversation>
+
+@{
+    ViewData["Title"] = "Сообщения";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .chat-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        height: calc(100vh - 100px);
+        min-height: 500px;
+    }
+
+    .conversations-list {
+        width: 350px;
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #e5e5e5;
+        overflow-y: auto;
+        flex-shrink: 0;
+    }
+
+    .conversation-header {
+        padding: 20px;
+        border-bottom: 1px solid #e5e5e5;
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .conversation-header h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .conversation-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .conversation-item:hover {
+        background: #f8f9fa;
+    }
+
+    .conversation-item.active {
+        background: #f0f0f0;
+    }
+
+    .conversation-avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        flex-shrink: 0;
+    }
+
+    .conversation-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .conversation-name {
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 4px;
+        color: #000;
+    }
+
+    .conversation-product {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .conversation-last-message {
+        font-size: 13px;
+        color: #666;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .conversation-meta {
+        text-align: right;
+        flex-shrink: 0;
+    }
+
+    .conversation-time {
+        font-size: 11px;
+        color: #999;
+        margin-bottom: 6px;
+    }
+
+    .unread-badge {
+        background: #ff4757;
+        color: white;
+        border-radius: 20px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .chat-window {
+        flex: 1;
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #e5e5e5;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .chat-window-header {
+        padding: 20px;
+        border-bottom: 1px solid #e5e5e5;
+        background: white;
+    }
+
+    .chat-window-header h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chat-window-header p {
+        font-size: 13px;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .chat-messages-area {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: #fafafa;
+    }
+
+    .message-wrapper {
+        display: flex;
+        flex-direction: column;
+        max-width: 70%;
+    }
+
+    .message-wrapper.seller {
+        align-items: flex-start;
+    }
+
+    .message-wrapper.buyer {
+        align-items: flex-end;
+        align-self: flex-end;
+    }
+
+    .message-sender {
+        font-size: 11px;
+        color: #999;
+        margin-bottom: 4px;
+        padding: 0 4px;
+    }
+
+    .message-bubble {
+        padding: 10px 14px;
+        border-radius: 18px;
+        font-size: 14px;
+        line-height: 1.4;
+        word-wrap: break-word;
+        max-width: 100%;
+    }
+
+    .message-bubble.seller {
+        background: white;
+        color: #333;
+        border: 1px solid #e5e5e5;
+        border-bottom-left-radius: 4px;
+    }
+
+    .message-bubble.buyer {
+        background: #000;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .message-time {
+        font-size: 10px;
+        color: #999;
+        margin-top: 4px;
+        padding: 0 4px;
+    }
+
+    .chat-input-area {
+        padding: 16px 20px;
+        border-top: 1px solid #e5e5e5;
+        background: white;
+        display: flex;
+        gap: 12px;
+    }
+
+    .chat-input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 24px;
+        font-size: 14px;
+        resize: none;
+        font-family: inherit;
+    }
+
+    .chat-input:focus {
+        outline: none;
+        border-color: #000;
+    }
+
+    .chat-send-btn {
+        background: #000;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 24px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .chat-send-btn:hover {
+        background: #333;
+    }
+
+    .empty-chats {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-chats i {
+        font-size: 64px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .no-conversation-selected {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #999;
+        gap: 16px;
+    }
+
+    .no-conversation-selected i {
+        font-size: 64px;
+        opacity: 0.5;
+    }
+
+    @@media (max-width: 768px) {
+        .chat-container {
+            flex-direction: column;
+            height: auto;
+        }
+        .conversations-list {
+            width: 100%;
+            max-height: 300px;
+        }
+        .message-wrapper {
+            max-width: 85%;
+        }
+    }
+</style>
+
+<div class="chat-container">
+    <div class="conversations-list">
+        <div class="conversation-header">
+            <h2><i class="fas fa-comments"></i> Сообщения</h2>
+        </div>
+        <div id="conversationsList">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var conv in Model)
+                {
+                            <div class="conversation-item" 
+                                 data-productid="@conv.ProductId" 
+                                 data-sellerid="@conv.SellerId"
+                                 data-selleremail="@conv.SellerEmail"
+                                 data-sellername="@conv.SellerName" 
+                                 data-otherpartyname="@conv.OtherPartyName"
+                                 data-productname="@Html.Raw(conv.ProductName)" 
+                                 data-productimage="@conv.ProductImage">
+                                <div class="conversation-avatar">
+                            @Html.Raw(conv.ProductImage)
+                                </div>
+                                <div class="conversation-info">
+                                    <div class="conversation-name">@conv.OtherPartyName</div>
+                                    <div class="conversation-product">@Html.Raw(conv.ProductName)</div>
+                                    <div class="conversation-last-message">@conv.LastMessage</div>
+                                </div>
+                                <div class="conversation-meta">
+                                    <div class="conversation-time">@conv.LastMessageTime.ToString("dd.MM HH:mm")</div>
+                            @if (conv.UnreadCount > 0)
+                            {
+                                            <div class="unread-badge">@conv.UnreadCount</div>
+                            }
+                                </div>
+                            </div>
+                }
+            }
+            else
+            {
+                    <div class="empty-chats">
+                        <i class="fas fa-comments"></i>
+                        <p>У вас пока нет сообщений</p>
+                        <p style="font-size: 14px; margin-top: 8px;">Напишите продавцу на странице товара</p>
+                    </div>
+            }
+        </div>
+    </div>
+
+    <div class="chat-window" id="chatWindow" style="display: none;">
+        <div class="chat-window-header" id="chatWindowHeader">
+            <h3><i class="fas fa-store"></i> <span id="chatSellerName"></span></h3>
+            <p>Товар: <span id="chatProductName"></span></p>
+        </div>
+        <div class="chat-messages-area" id="chatMessagesList">
+            <div style="text-align: center; color: #999; padding: 20px;">Выберите диалог</div>
+        </div>
+        <div class="chat-input-area">
+            <textarea class="chat-input" id="chatMessageInput" placeholder="Напишите сообщение..." rows="1"></textarea>
+            <button class="chat-send-btn" id="sendMessageBtn">
+                <i class="fas fa-paper-plane"></i> Отправить
+            </button>
+        </div>
+    </div>
+
+    <div class="no-conversation-selected" id="noConversationSelected">
+        <i class="fas fa-comments"></i>
+        <p>Выберите диалог, чтобы начать общение</p>
+    </div>
+</div>
+
+<script>
+    function decodeHtml(html) {
+        if (!html) return '';
+        const txt = document.createElement('textarea');
+        txt.innerHTML = html;
+        return txt.value;
+    }
+
+    let currentConversation = null;
+    let pollInterval = null;
+    let currentUserId = @(Context.Session.GetInt32("UserId") != null ? Context.Session.GetInt32("UserId").Value : 0);
+
+    const openChatData = sessionStorage.getItem('openChat');
+    if (openChatData) {
+        const data = JSON.parse(openChatData);
+        sessionStorage.removeItem('openChat');
+        setTimeout(() => {
+            const conversations = document.querySelectorAll('.conversation-item');
+            for (let conv of conversations) {
+                if (conv.getAttribute('data-productid') == data.productId) {
+                    conv.click();
+                    break;
+                }
+            }
+        }, 500);
+    }
+
+    document.querySelectorAll('.conversation-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.conversation-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+
+            currentConversation = {
+                productId: parseInt(this.getAttribute('data-productid')),
+                sellerId: parseInt(this.getAttribute('data-sellerid')),
+                sellerEmail: this.getAttribute('data-selleremail'),
+                sellerName: this.getAttribute('data-sellername'),
+                otherPartyName: this.getAttribute('data-otherpartyname'),
+                productName: decodeHtml(this.getAttribute('data-productname')),
+                productImage: this.getAttribute('data-productimage')
+            };
+
+            openChatWindow();
+        });
+    });
+
+    function openChatWindow() {
+        document.getElementById('chatWindow').style.display = 'flex';
+        document.getElementById('noConversationSelected').style.display = 'none';
+        document.getElementById('chatSellerName').innerText = currentConversation.otherPartyName;
+        document.getElementById('chatProductName').innerText = currentConversation.productName;
+
+        loadConversationMessages();
+
+        if (pollInterval) clearInterval(pollInterval);
+        pollInterval = setInterval(loadConversationMessages, 3000);
+    }
+
+    function loadConversationMessages() {
+        if (!currentConversation) return;
+
+        fetch(`/Chat/GetMessages?productId=${currentConversation.productId}&sellerEmail=${encodeURIComponent(currentConversation.sellerEmail)}`)
+            .then(response => response.json())
+            .then(messages => {
+                const container = document.getElementById('chatMessagesList');
+                if (messages.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">Начните диалог с продавцом</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                messages.forEach(msg => {
+                    const isMyMessage = (msg.isFromBuyer && msg.buyerId === currentUserId) || (!msg.isFromBuyer && msg.sellerId === currentUserId);
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = `message-wrapper ${isMyMessage ? 'buyer' : 'seller'}`;
+
+                    let senderName = '';
+                    if (isMyMessage) {
+                        senderName = 'Вы';
+                    } else {
+                        senderName = msg.sellerName;
+                    }
+
+                    wrapper.innerHTML = `
+                        <div class="message-sender">${escapeHtml(senderName)}</div>
+                        <div class="message-bubble ${isMyMessage ? 'buyer' : 'seller'}">
+                            ${escapeHtml(msg.message)}
+                        </div>
+                        <div class="message-time">${new Date(msg.sentAt).toLocaleString()}</div>
+                    `;
+                    container.appendChild(wrapper);
+                });
+                container.scrollTop = container.scrollHeight;
+                updateUnreadCount();
+            });
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chatMessageInput');
+        const message = input.value.trim();
+
+        if (!message || !currentConversation) return;
+
+        fetch('/Chat/SendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                productId: currentConversation.productId,
+                sellerEmail: currentConversation.sellerEmail,
+                sellerName: currentConversation.sellerName,
+                productName: currentConversation.productName,
+                productImage: currentConversation.productImage,
+                message: message
+            })
+        }).then(() => {
+            input.value = '';
+            loadConversationMessages();
+        });
+    }
+
+    function updateUnreadCount() {
+        fetch('/Chat/GetUnreadCount')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('chatUnreadBadge');
+                if (badge) {
+                    badge.style.display = data.count > 0 ? 'inline-block' : 'none';
+                    badge.innerText = data.count;
+                }
+            });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    document.getElementById('chatMessageInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    document.getElementById('sendMessageBtn').addEventListener('click', sendMessage);
+
+    setInterval(updateUnreadCount, 5000);
+</script>

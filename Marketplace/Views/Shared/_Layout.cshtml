@@ -1,0 +1,732 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FitFind</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #000000, #333333);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+        }
+
+        .nav-link {
+            color: #333 !important;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #000 !important;
+        }
+
+        .cart-menu-btn {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: background 0.3s;
+            text-decoration: none;
+            color: #333;
+            background: none;
+            border: none;
+        }
+
+        .cart-menu-btn:hover {
+            background: #f5f5f5;
+            color: #000;
+        }
+
+        .cart-count-badge {
+            background: #ff4757;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 450px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.15);
+            z-index: 1001;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            background: #000;
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .cart-header button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .cart-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-cart i {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .cart-item-price {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid #e5e5e5;
+            background: white;
+            cursor: pointer;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            border-top: 1px solid #e5e5e5;
+            padding: 20px 24px;
+        }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: #000;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cart-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .cart-overlay.active {
+            display: block;
+        }
+
+        .chat-window-modal {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1002;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        @@keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-window-header {
+            background: #000;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-window-header h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .chat-window-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+        }
+
+        .message-buyer {
+            background: #000;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-seller {
+            background: #f0f0f0;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #e5e5e5;
+            border-radius: 24px;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #000;
+        }
+
+        .chat-send-btn {
+            background: #000;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 24px;
+            cursor: pointer;
+        }
+
+        @@media (max-width: 576px) {
+            .chat-window-modal { width: 100%; height: 100%; bottom: 0; right: 0; border-radius: 0; }
+            .cart-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Products" asp-action="Index">
+                    <i class="fas fa-store"></i> FitFind
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-lg-flex justify-content-between">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Products" asp-action="Index">
+                                <i class="fas fa-th-large"></i> Каталог
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <button class="cart-menu-btn" id="cartMenuBtn">
+                                <i class="fas fa-shopping-cart"></i> Корзина <span id="cartCountMenu" class="cart-count-badge">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Chat" asp-action="Index">
+                                <i class="fas fa-comments"></i> Сообщения
+                                <span id="chatUnreadBadge" style="background: #ff4757; color: white; border-radius: 20px; padding: 2px 8px; font-size: 12px; margin-left: 5px; display: none;">0</span>
+                            </a>
+                        </li>
+                        @{
+                            var userId = Context.Session.GetInt32("UserId");
+                            var userFullName = Context.Session.GetString("UserFullName");
+                        }
+                        @if (userId != null)
+                        {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="MyProducts" asp-action="Index">
+                                        <i class="fas fa-store"></i> Мои объявления
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Profile" asp-action="Index">
+                                        <i class="fas fa-user-circle"></i> @userFullName
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Logout">
+                                        <i class="fas fa-sign-out-alt"></i> Выйти
+                                    </a>
+                                </li>
+                        }
+                        else
+                        {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">
+                                        <i class="fas fa-sign-in-alt"></i> Вход
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">
+                                        <i class="fas fa-user-plus"></i> Регистрация
+                                    </a>
+                                </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Корзина <span id="cartCountHeader">0</span></h3>
+            <button id="closeCartBtn">✕</button>
+        </div>
+        <div class="cart-body" id="cartBody">
+            <div class="empty-cart">
+                <i class="fas fa-shopping-bag"></i>
+                <p>Ваша корзина пуста</p>
+                <button class="checkout-btn" id="goToCatalogBtn" style="background: #666; margin-top: 16px;">Перейти к покупкам</button>
+            </div>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display: none;">
+            <div class="cart-total-row">
+                <span>Итого:</span>
+                <span id="cartTotal">0 ₽</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">✅ Оформить заказ</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ========== КОРЗИНА ==========
+        let cart = [];
+        let currentUserId = @(Context.Session.GetInt32("UserId") != null ? Context.Session.GetInt32("UserId").Value : 0);
+
+        function getCartStorageKey() {
+            return currentUserId > 0 ? `fitfind_cart_user_${currentUserId}` : null;
+        }
+
+        function loadCartFromStorage() {
+            const key = getCartStorageKey();
+            if (key) {
+                const saved = localStorage.getItem(key);
+                if (saved) {
+                    try { cart = JSON.parse(saved); } catch(e) { cart = []; }
+                } else { cart = []; }
+            } else { cart = []; }
+            updateCart();
+        }
+
+        function saveCartToStorage() {
+            const key = getCartStorageKey();
+            if (key) localStorage.setItem(key, JSON.stringify(cart));
+        }
+
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const goToCatalogBtn = document.getElementById('goToCatalogBtn');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const cartMenuBtn = document.getElementById('cartMenuBtn');
+        const cartCountMenu = document.getElementById('cartCountMenu');
+        const cartCountHeader = document.getElementById('cartCountHeader');
+        const cartBody = document.getElementById('cartBody');
+        const cartFooter = document.getElementById('cartFooter');
+        const cartTotalSpan = document.getElementById('cartTotal');
+
+        function openCart() {
+            cartSidebar?.classList.add('open');
+            cartOverlay?.classList.add('active');
+        }
+
+        function closeCart() {
+            cartSidebar?.classList.remove('open');
+            cartOverlay?.classList.remove('active');
+        }
+
+        cartMenuBtn?.addEventListener('click', openCart);
+        closeCartBtn?.addEventListener('click', closeCart);
+        cartOverlay?.addEventListener('click', closeCart);
+        goToCatalogBtn?.addEventListener('click', () => { closeCart(); window.location.href = '/Products'; });
+
+        window.addToCart = (id, name, price) => {
+    console.log('addToCart called:', { id, name, price });
+
+    if (currentUserId === 0) {
+        if (confirm('Для добавления в корзину необходимо войти в аккаунт. Перейти на страницу входа?'))
+            window.location.href = '/Account/Login';
+        return;
+    }
+
+    // Если id = 0 или не передан, пробуем найти товар по имени
+    let actualId = id;
+    if (!actualId || actualId === 0) {
+        console.warn('id = 0, ищем товар по имени в корзине');
+        // Для отладки - используем временный ID
+        actualId = Date.now();
+    }
+
+    const existing = cart.find(i => i.id === actualId);
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({ id: actualId, name: name, price: price, quantity: 1 });
+    }
+
+    updateCart();
+    saveCartToStorage();
+    showNotification(`${name} добавлен в корзину!`);
+};
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCart();
+            saveCartToStorage();
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) removeFromCart(id);
+                updateCart();
+                saveCartToStorage();
+            }
+        }
+
+        function updateCart() {
+            const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+            if (cartCountMenu) cartCountMenu.innerText = totalItems;
+            if (cartCountHeader) cartCountHeader.innerText = totalItems;
+
+            if (!cartBody) return;
+
+            if (cart.length === 0) {
+                cartBody.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-bag"></i>
+                        <p>Ваша корзина пуста</p>
+                        <button class="checkout-btn" id="emptyCartGoToCatalog" style="background:#666; margin-top:16px;">Перейти к покупкам</button>
+                    </div>
+                `;
+                document.getElementById('emptyCartGoToCatalog')?.addEventListener('click', () => { closeCart(); window.location.href = '/Products'; });
+                if (cartFooter) cartFooter.style.display = 'none';
+                return;
+            }
+
+            let total = 0;
+            let html = '';
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-image"><i class="fas fa-tag"></i></div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                            <div class="cart-item-price">${item.price} ₽</div>
+                            <div class="cart-item-quantity">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">−</button>
+                                <span>${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                                <button class="remove-item" onclick="removeFromCart(${item.id})">🗑</button>
+                            </div>
+                        </div>
+                        <div class="cart-item-total">${subtotal} ₽</div>
+                    </div>
+                `;
+            });
+            cartBody.innerHTML = html;
+            if (cartFooter) cartFooter.style.display = 'block';
+            if (cartTotalSpan) cartTotalSpan.innerText = `${total} ₽`;
+        }
+
+        // ========== ОФОРМЛЕНИЕ ЗАКАЗА ==========
+        async function processCheckout() {
+            if (cart.length === 0) {
+                showNotification('Корзина пуста! Добавьте товары', 'error');
+                return;
+            }
+
+            const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+            if (!confirm(`📦 Оформить заказ на сумму ${total} ₽?`)) return;
+
+            try {
+                const response = await fetch('/Order/Checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: cart })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('✅ Заказ успешно оформлен! Спасибо за покупку!', 'success');
+                    cart = [];
+                    updateCart();
+                    saveCartToStorage();
+                    closeCart();
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification('❌ Ошибка: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showNotification('Произошла ошибка при оформлении заказа', 'error');
+            }
+        }
+
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', processCheckout);
+        }
+
+        // ========== ЧАТ ==========
+        let globalChatWindow = null;
+        let globalPollInterval = null;
+        let globalCurrentProductId = null;
+        let globalCurrentSellerName = null;
+        let globalCurrentProductName = null;
+
+        window.openChatWindow = function(productId, sellerName, productName, productImage) {
+            if (currentUserId === 0) {
+                if (confirm('Для отправки сообщения необходимо войти в аккаунт. Перейти на страницу входа?')) {
+                    window.location.href = '/Account/Login';
+                }
+                return;
+            }
+            globalCurrentProductId = productId;
+            globalCurrentSellerName = sellerName;
+            globalCurrentProductName = productName;
+            if (!globalChatWindow) {
+                globalChatWindow = createChatWindow();
+                document.body.appendChild(globalChatWindow);
+            }
+            const sellerNameElem = document.getElementById('globalChatSellerName');
+            if (sellerNameElem) sellerNameElem.innerHTML = `<i class="fas fa-store"></i> ${sellerName}`;
+            globalChatWindow.style.display = 'flex';
+            loadGlobalMessages();
+            if (globalPollInterval) clearInterval(globalPollInterval);
+            globalPollInterval = setInterval(loadGlobalMessages, 3000);
+        };
+
+        window.closeChatWindow = function() {
+            if (globalChatWindow) {
+                globalChatWindow.style.display = 'none';
+                if (globalPollInterval) {
+                    clearInterval(globalPollInterval);
+                    globalPollInterval = null;
+                }
+            }
+        };
+
+        function createChatWindow() {
+            const div = document.createElement('div');
+            div.className = 'chat-window-modal';
+            div.id = 'globalChatWindow';
+            div.innerHTML = `
+                <div class="chat-window-header">
+                    <h4 id="globalChatSellerName"></h4>
+                    <button class="chat-window-close" onclick="closeChatWindow()">✕</button>
+                </div>
+                <div class="chat-messages-area" id="globalChatMessages"><div style="text-align:center; color:#999; padding:20px;">Загрузка...</div></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="globalChatInput" placeholder="Напишите сообщение..." onkeypress="if(event.keyCode===13) sendGlobalChatMessage()">
+                    <button class="chat-send-btn" onclick="sendGlobalChatMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            `;
+            return div;
+        }
+
+        function loadGlobalMessages() {
+            if (!globalCurrentProductId) return;
+            fetch(`/Chat/GetMessages?productId=${globalCurrentProductId}&sellerName=${encodeURIComponent(globalCurrentSellerName)}`)
+                .then(res => res.json())
+                .then(messages => {
+                    const container = document.getElementById('globalChatMessages');
+                    if (!container) return;
+                    if (messages.length === 0) {
+                        container.innerHTML = '<div style="text-align:center; color:#999; padding:20px;">Начните диалог с продавцом</div>';
+                        return;
+                    }
+                    container.innerHTML = '';
+                    messages.forEach(msg => {
+                        const bubble = document.createElement('div');
+                        bubble.className = `message-bubble ${msg.isFromBuyer ? 'message-buyer' : 'message-seller'}`;
+                        bubble.innerHTML = `${escapeHtml(msg.message)}<div class="message-time">${new Date(msg.sentAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>`;
+                        container.appendChild(bubble);
+                    });
+                    container.scrollTop = container.scrollHeight;
+                });
+        }
+
+        window.sendGlobalChatMessage = function() {
+            const input = document.getElementById('globalChatInput');
+            const message = input.value.trim();
+            if (!message || !globalCurrentProductId) return;
+            fetch('/Chat/SendMessage', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId: globalCurrentProductId, sellerName: globalCurrentSellerName, productName: globalCurrentProductName, productImage: "", message: message })
+            }).then(() => { input.value = ''; loadGlobalMessages(); updateUnreadCount(); });
+        };
+
+        function updateUnreadCount() {
+            fetch('/Chat/GetUnreadCount')
+                .then(res => res.json())
+                .then(data => {
+                    const badge = document.getElementById('chatUnreadBadge');
+                    if (badge) {
+                        badge.style.display = data.count > 0 ? 'inline-block' : 'none';
+                        badge.innerText = data.count;
+                    }
+                });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.innerHTML = message;
+            notif.style.cssText = `
+                position: fixed; top: 80px; right: 20px;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                color: white; padding: 12px 20px; border-radius: 10px;
+                z-index: 1003; animation: slideIn 0.3s ease;
+            `;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `@@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`;
+        document.head.appendChild(style);
+
+        setInterval(updateUnreadCount, 5000);
+        loadCartFromStorage();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
